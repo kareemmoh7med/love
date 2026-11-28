@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0a1a">
+<title>إلى نينو 💗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<!-- شاشة البداية -->
+<div id="gate">
+  <div class="gate-roses" data-roses="gate"></div>
+  <svg class="gate-heart" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88C20 66 6 48 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 16-14 34-44 56z"/></svg>
+  <p class="gate-line">يا نينو… فيه مفاجأة مستنياكي</p>
+  <button id="openBtn" type="button">افتحي المفاجأة 💗</button>
+  <small>(شغّلي الصوت عشان الأغنية)</small>
+</div>
+
+<button id="musicBtn" type="button" aria-label="تشغيل / إيقاف الموسيقى" class="on">
+  <span class="bars"><i></i><i></i><i></i><i></i></span>
+</button>
+
+<main id="site" class="hidden">
+
+  <!-- 1) الهيرو -->
+  <section class="hero" id="top">
+    <div class="rose-corner tl" data-rose="260"></div>
+    <div class="rose-corner br" data-rose="300"></div>
+    <div class="rose-corner tr small" data-rose="150"></div>
+    <div class="rose-corner bl small" data-rose="170"></div>
+
+    <canvas id="heartCanvas" aria-hidden="true"></canvas>
+    <div class="hero-text">
+      <p class="pre">إلى أجمل حاجة في حياتي</p>
+      <h1 id="nameH">حنين</h1>
+      <p class="nick">نينو 💗</p>
+      <p class="typed" id="heroTyped"></p>
+    </div>
+    <a class="scroll" href="#us" aria-label="انزلي"><span></span></a>
+  </section>
+
+  <!-- 2) إحنا -->
+  <section class="us" id="us">
+    <h2 class="title">إحنا الاتنين</h2>
+    <p class="sub">حكاية صغيرة… بس أحلى حكاية</p>
+
+    <div class="pair">
+      <figure class="frame tilt" data-reveal>
+        <div class="arch"><img src="assets/hanin.jpg" alt="حنين" loading="lazy"></div>
+        <div class="wreath" data-rose="90"></div>
+        <figcaption>حنين <small>نينو</small></figcaption>
+      </figure>
+
+      <div class="link" data-reveal aria-hidden="true">
+        <svg viewBox="0 0 100 100"><path d="M50 88C20 66 6 48 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 16-14 34-44 56z"/></svg>
+      </div>
+
+      <figure class="frame tilt" data-reveal>
+        <div class="arch"><img src="assets/kareem.jpg" alt="كريم" loading="lazy" class="him"></div>
+        <div class="wreath" data-rose="90"></div>
+        <figcaption>كريم</figcaption>
+      </figure>
+    </div>
+
+    <div class="counter" id="counter" hidden>
+      <p>بنحب بعض من</p>
+      <div class="digits">
+        <div><b id="cd">0</b><span>يوم</span></div>
+        <div><b id="ch">0</b><span>ساعة</span></div>
+        <div><b id="cm">0</b><span>دقيقة</span></div>
+        <div><b id="cs">0</b><span>ثانية</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3) الرسالة -->
+  <section class="letter-sec" id="letter">
+    <div class="paper" data-reveal>
+      <div class="seal">💗</div>
+      <h2 class="title small">رسالة صغيرة لقلبك</h2>
+      <div id="letter-text" class="letter" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 4) ليه بحبك -->
+  <section class="why" id="why">
+    <h2 class="title">ليه بحبك؟</h2>
+    <p class="sub">دوسي على كل كارت</p>
+    <div class="cards">
+      <button class="card" type="button"><span class="in"><span class="f front"><em>🌹</em>ضحكتك</span><span class="f back">بتنسيني أي تعب، وبتنوّر يومي كله.</span></span></button>
+      <button class="card" type="button"><span class="in"><span class="f front"><em>✨</em>عيونك</span><span class="f back">فيهم أمان عمري ما لقيته في أي حتة تانية.</span></span></button>
+      <button class="card" type="button"><span class="in"><span class="f front"><em>🤍</em>حنانك</span><span class="f back">اسمك على مسمّاكي يا حنين، كلك حنية.</span></span></button>
+      <button class="card" type="button"><span class="in"><span class="f front"><em>🎶</em>صوتك</span><span class="f back">أحلى نغمة سمعتها في حياتي.</span></span></button>
+      <button class="card" type="button"><span class="in"><span class="f front"><em>🏡</em>وجودك</span><span class="f back">بيحوّل أي يوم عادي لأحلى يوم.</span></span></button>
+      <button class="card" type="button"><span class="in"><span class="f front"><em>💛</em>قلبك</span><span class="f back">أطيب قلب شفته، وأنا محظوظ إنه ليا.</span></span></button>
+    </div>
+  </section>
+
+  <!-- 5) مقياس الحب -->
+  <section class="meter-sec" id="meter">
+    <h2 class="title small">مقياس حبي ليكي</h2>
+    <div class="meter" data-reveal>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <div class="pct"><span id="pct">0</span>%</div>
+      <p id="pctMsg" class="pctMsg">بنقيس…</p>
+    </div>
+  </section>
+
+  <!-- 6) الختام -->
+  <section class="finale" id="finale">
+    <div class="rose-corner tl small" data-rose="170"></div>
+    <div class="rose-corner tr small" data-rose="170"></div>
+    <p class="sub">آخر حاجة… دوسي على القلب</p>
+    <button id="bigHeart" type="button" aria-label="قلب">
+      <svg viewBox="0 0 100 100"><path d="M50 88C20 66 6 48 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 16-14 34-44 56z"/></svg>
+    </button>
+    <div id="final" class="final-msg">
+      <h2>بحبك يا نينو</h2>
+      <p>هتفضلي حبيبتي وأمان قلبي لآخر العمر 💗</p>
+      <p class="sign">— كريم</p>
+    </div>
+    <footer>اتعمل بكل حب من كريم 💗</footer>
+  </section>
+</main>
+
+<audio id="bgm" src="assets/music.mp3" loop preload="auto"></audio>
+<script src="script.js"></script>
+</body>
+</html>
