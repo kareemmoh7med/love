@@ -323,3 +323,52 @@ $("#bigHeart").addEventListener("click", () => {
   for (let i = 0; i < 6; i++) setTimeout(() => burst(rand(FW * .15, FW * .85), rand(FH * .15, FH * .7), 22, 5.5), i * 260);
   for (let i = 0; i < 30; i++) setTimeout(addPetal, i * 60);
 });
+
+
+/* ============ سلايد شو الصور ============ */
+const PHOTOS = {
+  hanin: [
+    ["h01.jpg","45% 20%"],["h02.jpg","50% 23%"],["h03.jpg","50% 0%"],["h04.jpg","50% 28%"],
+    ["h05.jpg","50% 6%"],["h06.jpg","50% 0%"],["h07.jpg","50% 5%"],["h08.jpg","50% 30%"],
+    ["h09.jpg","50% 40%"],["h10.jpg","50% 10%"],["h11.jpg","65% 30%"],["h12.jpg","40% 50%"]
+  ],
+  kareem: [["k01.jpg","50% 15%"],["k02.jpg","50% 25%"],["k03.jpg","50% 0%"],["k04.jpg","42% 50%"]]
+};
+const SLIDE_MS = { hanin: 4200, kareem: 4800 };   // مدة بقاء كل صورة بالملي ثانية
+
+function initSlider(fig) {
+  const key = fig.dataset.slider, list = PHOTOS[key];
+  const box = $(".slides", fig), dots = $(".dots", fig);
+  const imgs = list.map(([f, pos], i) => {
+    const im = new Image();
+    im.src = "assets/" + f; im.className = "slide"; im.alt = key === "hanin" ? "حنين" : "كريم";
+    im.style.objectPosition = pos; im.draggable = false;
+    if (i > 0) im.loading = "lazy";
+    box.appendChild(im); return im;
+  });
+  const dts = list.map((_, i) => {
+    const d = document.createElement("i");
+    d.addEventListener("click", () => { go(i); restart(); });
+    dots.appendChild(d); return d;
+  });
+  let cur = 0, timer = null;
+  function go(i) {
+    cur = (i + list.length) % list.length;
+    imgs.forEach((im, k) => im.classList.toggle("active", k === cur));
+    dts.forEach((d, k) => d.classList.toggle("on", k === cur));
+  }
+  function restart() { clearInterval(timer); if (!reduce) timer = setInterval(() => go(cur + 1), SLIDE_MS[key]); }
+  $(".next", fig).addEventListener("click", e => { e.stopPropagation(); go(cur + 1); restart(); });
+  $(".prev", fig).addEventListener("click", e => { e.stopPropagation(); go(cur - 1); restart(); });
+  // سحب بالإصبع / الماوس
+  const arch = $(".arch", fig); let sx = null;
+  arch.addEventListener("pointerdown", e => { sx = e.clientX; });
+  arch.addEventListener("pointerup", e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 40) { go(cur + (dx < 0 ? 1 : -1)); restart(); }
+  });
+  arch.addEventListener("pointercancel", () => { sx = null; });
+  go(0); restart();
+}
+$$("[data-slider]").forEach(initSlider);
