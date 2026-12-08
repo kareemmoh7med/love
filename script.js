@@ -1,8 +1,4 @@
 /* ============ إعدادات سهلة التعديل ============ */
-// لو عايز عدّاد "بنحب بعض من"، اكتب تاريخ بدايتكم هنا بالشكل ده: "2025-01-30"
-// سيبه فاضي "" لو مش عايز العدّاد.
-const START_DATE = "";
-
 const HERO_PHRASES = [
   "يا نينو… إنتِ أحلى صدفة في عمري",
   "كل ورد الدنيا مش قد ضحكتك",
@@ -216,22 +212,68 @@ async function heroLoop() {
   }
 }
 
-/* ============ الموسيقى ============ */
-const bgm = $("#bgm"), musicBtn = $("#musicBtn");
-function setMusic(on) {
-  if (on) { bgm.play().then(() => musicBtn.classList.add("on")).catch(() => musicBtn.classList.remove("on")); }
-  else { bgm.pause(); musicBtn.classList.remove("on"); }
+/* ============ الموسيقى (أغنيتين) ============ */
+const musicBtn = $("#musicBtn");
+const TRACKS = [
+  { el: $("#bgm"),  name: "إنت حبيبي — تووليت" },
+  { el: $("#bgm2"), name: "نفسي أقولك — عامر منيب" }
+];
+let curTrack = 0, wantsMusic = false;
+const toastEl = $("#toast"); let toastT = null;
+function showToast(msg) {
+  toastEl.textContent = "🎵 " + msg; toastEl.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove("show"), 4200);
 }
-musicBtn.addEventListener("click", e => { e.stopPropagation(); setMusic(bgm.paused); });
+function fadeTo(el, to, ms, done) {
+  const id = el._f = (el._f || 0) + 1, from = el.volume, t0 = performance.now();
+  (function step(t) {
+    if (el._f !== id) return;
+    const k = Math.min(1, (t - t0) / ms);
+    try { el.volume = from + (to - from) * k; } catch (e) {}
+    if (k < 1) requestAnimationFrame(step); else if (done) done();
+  })(t0);
+}
+function startTrack(i) {
+  const el = TRACKS[i].el;
+  try { el.volume = 0; } catch (e) {}
+  el.play().then(() => { musicBtn.classList.add("on"); fadeTo(el, .85, 1000); })
+    .catch(() => { wantsMusic = false; musicBtn.classList.remove("on"); });
+}
+function stopTrack(i, fade = true) {
+  const el = TRACKS[i].el;
+  if (fade) fadeTo(el, 0, 700, () => el.pause()); else { el._f = (el._f || 0) + 1; el.pause(); }
+}
+function setMusic(on) {
+  wantsMusic = on;
+  if (on) startTrack(curTrack);
+  else { TRACKS.forEach((_, i) => stopTrack(i, false)); musicBtn.classList.remove("on"); }
+}
+function switchTrack(i) {
+  if (i === curTrack) return;
+  const old = curTrack; curTrack = i;
+  if (!wantsMusic) return;
+  stopTrack(old); startTrack(i); showToast(TRACKS[i].name);
+}
+musicBtn.addEventListener("click", e => { e.stopPropagation(); setMusic(!wantsMusic); });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) bgm.pause();
-  else if (musicBtn.classList.contains("on")) bgm.play().catch(() => {});
+  if (document.hidden) TRACKS.forEach((_, i) => stopTrack(i, false));
+  else if (wantsMusic) startTrack(curTrack);
 });
+// نخلّي الأغنية التانية تشتغل لما قسم "أول خروجة" يظهر
+function watchOuting() {
+  const sec = $("#outing");
+  new IntersectionObserver(es => es.forEach(e => switchTrack(e.isIntersecting ? 1 : 0)),
+    { rootMargin: "-30% 0px -30% 0px", threshold: 0 }).observe(sec);
+}
 
 /* ============ فتح المفاجأة ============ */
 $("#openBtn").addEventListener("click", () => {
-  bgm.volume = .85;
+  // نفتح قفل الأغنية التانية بنفس الضغطة (شرط المتصفحات)
+  const b2 = TRACKS[1].el; b2.muted = true;
+  b2.play().then(() => { b2.pause(); b2.currentTime = 0; b2.muted = false; }).catch(() => { b2.muted = false; });
   setMusic(true);
+  document.body.classList.add("opened");
+  watchOuting();
   $("#gate").classList.add("out");
   $("#site").classList.remove("hidden");
   startAmbient();
@@ -301,22 +343,6 @@ $$(".tilt").forEach(el => {
   el.addEventListener("pointerleave", () => { el.style.transform = ""; });
 });
 
-/* عدّاد الحب */
-if (START_DATE) {
-  const start = new Date(START_DATE + "T00:00:00");
-  if (!isNaN(start)) {
-    $("#counter").hidden = false;
-    const tick = () => {
-      let s = Math.max(0, Math.floor((Date.now() - start) / 1000));
-      $("#cd").textContent = Math.floor(s / 86400);
-      $("#ch").textContent = Math.floor(s % 86400 / 3600);
-      $("#cm").textContent = Math.floor(s % 3600 / 60);
-      $("#cs").textContent = s % 60;
-    };
-    tick(); setInterval(tick, 1000);
-  }
-}
-
 /* القلب الكبير في الآخر */
 $("#bigHeart").addEventListener("click", () => {
   $("#final").classList.add("show");
@@ -372,3 +398,127 @@ function initSlider(fig) {
   go(0); restart();
 }
 $$("[data-slider]").forEach(initSlider);
+
+
+/* ============ التواريخ والعدّادات ============ */
+const DATES = {
+  met:        { y: 2026, m: 8,  d: 16 },   // أول يوم عرفتها فيه
+  together:   { y: 2026, m: 11, d: 28 },   // يوم الارتباط
+  outing:     { y: 2026, m: 12, d: 7  },   // أول خروجة (الاتنين)
+  kareemBday: { y: 2006, m: 8,  d: 16 },   // عيد ميلاد كريم
+  haninBday:  { y: 2008, m: 5,  d: 10 }    // عيد ميلاد نينو
+};
+const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const WEEKDAYS = ["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"];
+const mk = o => new Date(o.y, o.m - 1, o.d);
+const todayD = () => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); };
+const daysBetween = (a, b) => Math.round((b - a) / 864e5);
+const fmtDate = o => `${WEEKDAYS[mk(o).getDay()]} ${o.d} ${MONTHS[o.m - 1]} ${o.y}`;
+const U = { y: ["سنة","سنتين","سنين","سنة"], m: ["شهر","شهرين","شهور","شهر"], d: ["يوم","يومين","أيام","يوم"] };
+function unit(n, w) { return n === 1 ? w[0] : n === 2 ? w[1] : (n >= 3 && n <= 10) ? n + " " + w[2] : n + " " + w[3]; }
+function diffYMD(a, b) {            // a <= b
+  let y = b.getFullYear() - a.getFullYear(), m = b.getMonth() - a.getMonth(), d = b.getDate() - a.getDate();
+  if (d < 0) { m--; d += new Date(b.getFullYear(), b.getMonth(), 0).getDate(); }
+  if (m < 0) { y--; m += 12; }
+  return { y, m, d };
+}
+function ymdText(r) {
+  const p = [];
+  if (r.y) p.push(unit(r.y, U.y)); if (r.m) p.push(unit(r.m, U.m)); if (r.d) p.push(unit(r.d, U.d));
+  return p.join(" و ");
+}
+function sinceBlock(o, labelPast, labelFuture) {
+  const t = todayD(), s = mk(o), n = daysBetween(s, t);
+  if (n === 0) return `<div class="big"><b>النهاردة 🎉</b></div>`;
+  if (n < 0) return `<div class="lbl">${labelFuture}</div><div class="big"><b>${ymdText(diffYMD(t, s))}</b></div><span class="chip">يعني ${-n} يوم</span>`;
+  return `<div class="lbl">${labelPast}</div><div class="big"><b>${ymdText(diffYMD(s, t))}</b></div><span class="chip">يعني ${n} يوم بالظبط 💗</span>`;
+}
+function birthdayBlock(o, who) {   // who: "k" كريم | "h" نينو
+  const t = todayD(), born = mk(o);
+  let nxt = new Date(t.getFullYear(), o.m - 1, o.d); if (nxt < t) nxt = new Date(t.getFullYear() + 1, o.m - 1, o.d);
+  const left = daysBetween(t, nxt), age = diffYMD(born, t), nextAge = nxt.getFullYear() - o.y;
+  const me = who === "k";
+  const prog = Math.max(0, Math.min(100, Math.round((365 - left) / 365 * 100)));
+  const nd = `${WEEKDAYS[nxt.getDay()]} ${nxt.getDate()} ${MONTHS[nxt.getMonth()]} ${nxt.getFullYear()}`;
+  const head = `<div class="lbl">${me ? "عمري دلوقتي" : "عمرك دلوقتي"}</div><div class="big"><b>${ymdText(age)}</b></div><div class="sep"></div>`;
+  if (left === 0) return head + `<div class="big"><b>${me ? "النهاردة عيد ميلادي" : "النهاردة عيد ميلادك"} 🎂🎉</b></div>`;
+  return head + `<div class="lbl">فاضل على ${me ? "عيد ميلادي" : "عيد ميلادك"} الجاي</div><div class="big"><b>${unit(left, U.d)}</b></div>
+    <div class="prog"><i style="width:${prog}%"></i></div>
+    <div class="note">${me ? "هبقى" : "هتبقي"} ${nextAge} سنة يوم ${nd}</div>`;
+}
+function liveClock() {
+  const ms = Math.max(0, Date.now() - mk(DATES.together).getTime()), s = Math.floor(ms / 1000);
+  const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+  return `<div class="live">${["يوم","ساعة","دقيقة","ثانية"].map((l, i) => `<div><b>${v[i]}</b><span>${l}</span></div>`).join("")}</div>`;
+}
+const CARDS = [
+  { id: "together", cls: "feat", ic: "💞", title: "ارتبطنا", o: DATES.together,
+    body: () => sinceBlock(DATES.together, "بقالنا مع بعض", "فاضل على ارتباطنا") + (todayD() >= mk(DATES.together) ? liveClock() : "") },
+  { id: "met", ic: "🌱", title: "أول يوم عرفتك فيه", o: DATES.met,
+    body: () => sinceBlock(DATES.met, "بقالنا نعرف بعض", "فاضل") + `<div class="note">وكان نفس يوم عيد ميلادي كمان… أحلى هدية 🎁</div>` },
+  { id: "outing", ic: "📸", title: "أول خروجة لينا", o: DATES.outing,
+    body: () => sinceBlock(DATES.outing, "عدّى على أول خروجة", "فاضل على أول خروجة") },
+  { id: "kb", ic: "🎂", title: "عيد ميلادي", o: DATES.kareemBday, body: () => birthdayBlock(DATES.kareemBday, "k") },
+  { id: "hb", ic: "🎀", title: "عيد ميلادك يا نينو", o: DATES.haninBday, body: () => birthdayBlock(DATES.haninBday, "h") }
+];
+function buildDates() {
+  const grid = $("#dateGrid");
+  grid.innerHTML = CARDS.map(c => `<article class="dcard ${c.cls || ""}" data-reveal data-card="${c.id}">
+      <div class="ic">${c.ic}</div><h3>${c.title}</h3><div class="dt">${fmtDate(c.o)}</div><div class="dyn"></div></article>`).join("");
+}
+function tickDates() {
+  CARDS.forEach(c => { const el = $(`[data-card="${c.id}"] .dyn`); if (el) el.innerHTML = c.body(); });
+  // عنوان قسم أول خروجة
+  const n = daysBetween(mk(DATES.outing), todayD());
+  const when = n < 0 ? `فاضل ${unit(-n, U.d)}` : n === 0 ? "النهاردة 🎉" : n === 1 ? "من إمبارح" : n === 2 ? "من يومين" : `من ${unit(n, U.d)}`;
+  $("#outingSub").textContent = `اليوم اللي بقى فيه حبنا ذكريات… (${when})`;
+}
+buildDates();
+$("#outingBadge").textContent = "📅 " + fmtDate(DATES.outing);
+tickDates(); setInterval(tickDates, 1000);
+
+/* ============ معرض أول خروجة + لايت بوكس ============ */
+const OUTING_COUNT = 19;
+const gal = $("#gallery"), lb = $("#lb"), lbImg = $("#lbImg"), lbCount = $("#lbCount");
+const outingSrc = i => `assets/o${String(i + 1).padStart(2, "0")}.jpg`;
+gal.innerHTML = Array.from({ length: OUTING_COUNT }, (_, i) =>
+  `<figure class="shot" data-reveal style="transition-delay:${(i % 4) * 90}ms"><button class="pol" type="button" data-i="${i}" aria-label="افتح الصورة ${i + 1}"><img src="${outingSrc(i)}" alt="أول خروجة لينا ${i + 1}" loading="lazy" decoding="async"></button></figure>`).join("");
+let lbI = 0;
+function lbShow(i) {
+  lbI = (i + OUTING_COUNT) % OUTING_COUNT;
+  lbImg.src = outingSrc(lbI); lbCount.textContent = `${lbI + 1} / ${OUTING_COUNT}  ·  7/12/2026 💗`;
+}
+function lbOpen(i) { lbShow(i); lb.classList.add("open"); document.body.style.overflow = "hidden"; }
+function lbClose() { lb.classList.remove("open"); document.body.style.overflow = ""; }
+gal.addEventListener("click", e => { const b = e.target.closest(".pol"); if (b) lbOpen(+b.dataset.i); });
+$(".lb-close", lb).addEventListener("click", lbClose);
+$(".lb-next", lb).addEventListener("click", e => { e.stopPropagation(); lbShow(lbI + 1); });
+$(".lb-prev", lb).addEventListener("click", e => { e.stopPropagation(); lbShow(lbI - 1); });
+lb.addEventListener("click", e => { if (e.target === lb) lbClose(); });
+addEventListener("keydown", e => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") lbClose();
+  if (e.key === "ArrowLeft") lbShow(lbI + 1);
+  if (e.key === "ArrowRight") lbShow(lbI - 1);
+});
+let lbX = null;
+lb.addEventListener("pointerdown", e => { lbX = e.clientX; });
+lb.addEventListener("pointerup", e => {
+  if (lbX === null) return; const dx = e.clientX - lbX; lbX = null;
+  if (Math.abs(dx) > 50) lbShow(lbI + (dx < 0 ? 1 : -1));
+});
+
+/* ============ النافبار (تمييز القسم الحالي) ============ */
+const NAV_IDS = ["top", "us", "dates", "outing", "letter", "why", "finale"];
+const navLinks = $$("#nav a");
+let spyRaf = 0;
+function spy() {
+  spyRaf = 0;
+  let cur = "top";
+  const line = innerHeight * .4;
+  [...NAV_IDS, "meter"].forEach(id => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top <= line) cur = id === "meter" ? "why" : id; });
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) cur = "finale";
+  navLinks.forEach(a => a.classList.toggle("on", a.dataset.t === cur));
+}
+addEventListener("scroll", () => { if (!spyRaf) spyRaf = requestAnimationFrame(spy); }, { passive: true });
+spy();

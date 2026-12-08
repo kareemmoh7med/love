@@ -27,6 +27,18 @@
   <span class="bars"><i></i><i></i><i></i><i></i></span>
 </button>
 
+
+<nav id="nav" aria-label="التنقل في الموقع">
+  <a href="#top" data-t="top"><i>🏠</i><span>الرئيسية</span></a>
+  <a href="#us" data-t="us"><i>👫</i><span>إحنا</span></a>
+  <a href="#dates" data-t="dates"><i>📅</i><span>تواريخنا</span></a>
+  <a href="#outing" data-t="outing"><i>📸</i><span>خروجتنا</span></a>
+  <a href="#letter" data-t="letter"><i>💌</i><span>رسالة</span></a>
+  <a href="#why" data-t="why"><i>🌹</i><span>ليه بحبك</span></a>
+  <a href="#finale" data-t="finale"><i>💗</i><span>النهاية</span></a>
+</nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
 <main id="site" class="hidden">
 
   <!-- 1) الهيرو -->
@@ -82,16 +94,22 @@
         <figcaption class="name"><b>كريم</b><small>حبيب نينو 💗</small></figcaption>
       </figure>
     </div>
+  </section>
 
-    <div class="counter" id="counter" hidden>
-      <p>بنحب بعض من</p>
-      <div class="digits">
-        <div><b id="cd">0</b><span>يوم</span></div>
-        <div><b id="ch">0</b><span>ساعة</span></div>
-        <div><b id="cm">0</b><span>دقيقة</span></div>
-        <div><b id="cs">0</b><span>ثانية</span></div>
-      </div>
-    </div>
+  <!-- تواريخنا -->
+  <section class="dates" id="dates">
+    <h2 class="title">تواريخنا</h2>
+    <p class="sub">كل تاريخ فيهم وراه حكاية حلوة</p>
+    <div class="date-grid" id="dateGrid"></div>
+  </section>
+
+  <!-- أول خروجة -->
+  <section class="outing" id="outing">
+    <div class="rose-corner tr small" data-rose="150"></div>
+    <div class="date-badge" id="outingBadge"></div>
+    <h2 class="title">أول خروجة لينا</h2>
+    <p class="sub" id="outingSub"></p>
+    <div class="gallery" id="gallery"></div>
   </section>
 
   <!-- 3) الرسالة -->
@@ -144,7 +162,16 @@
   </section>
 </main>
 
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="عرض الصورة">
+  <button class="lb-close" type="button" aria-label="إغلاق">✕</button>
+  <button class="lb-nav lb-prev" type="button" aria-label="السابقة">›</button>
+  <img id="lbImg" alt="">
+  <button class="lb-nav lb-next" type="button" aria-label="التالية">‹</button>
+  <div class="lb-count" id="lbCount"></div>
+</div>
 <audio id="bgm" src="assets/music.mp3" loop preload="auto"></audio>
+<audio id="bgm2" src="assets/music2.mp3" loop preload="metadata"></audio>
 <script src="script.js"></script>
 </body>
 </html>
